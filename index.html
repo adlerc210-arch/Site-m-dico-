@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedConnect | Comunidade Médica</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --card: #ffffff;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+      --border: #334155;
+      --shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #081120, #0f172a 45%, #172554);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(10, 18, 33, 0.72);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #22c55e);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: bold;
+      box-shadow: var(--shadow);
+    }
+
+    .container {
+      width: min(1200px, calc(100% - 32px));
+      margin: 28px auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .glass, .card {
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .glass {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.09);
+      padding: 28px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.98);
+      color: #0f172a;
+      padding: 24px;
+    }
+
+    h1, h2, h3, h4, p { margin-top: 0; }
+    h1 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.08; margin-bottom: 14px; }
+    h2 { font-size: 1.5rem; margin-bottom: 12px; }
+    h3 { font-size: 1.1rem; margin-bottom: 10px; }
+
+    .muted { color: var(--muted); }
+    .white-muted { color: rgba(229,231,235,0.8); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.5rem;
+      color: white;
+      margin-bottom: 6px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn, .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+
+    .tab-btn {
+      background: #e5e7eb;
+      color: #0f172a;
+      flex: 1;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn.secondary { background: #e2e8f0; color: #0f172a; }
+    .btn.success { background: var(--success); }
+    .btn.warning { background: var(--warning); color: #111827; }
+    .btn.danger { background: var(--danger); }
+    .btn.block { width: 100%; }
+
+    .auth-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      outline: none;
+      font-size: 0.98rem;
+      background: white;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 24px;
+    }
+
+    .sidebar {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius);
+      padding: 18px;
+      height: fit-content;
+      position: sticky;
+      top: 92px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      padding: 12px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .nav-btn.active, .nav-btn:hover {
+      background: rgba(14,165,233,0.16);
+      border-color: rgba(14,165,233,0.25);
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background: rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .summary-card span {
+      display: block;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .summary-card strong {
+      font-size: 1.6rem;
+      color: white;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      background: white;
+      color: #0f172a;
+    }
+
+    th, td {
+      padding: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      font-size: 0.95rem;
+      vertical-align: top;
+    }
+
+    th { background: #f8fafc; }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .pill.paid { background: #dcfce7; color: #166534; }
+    .pill.pending { background: #fef3c7; color: #92400e; }
+    .pill.canceled { background: #fee2e2; color: #991b1b; }
+    .pill.scheduled { background: #dbeafe; color: #1d4ed8; }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .alert.success {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .alert.error {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .small-btn.pay { background: #dcfce7; color: #166534; }
+    .small-btn.cancel { background: #fee2e2; color: #991b1b; }
+    .small-btn.delete { background: #111827; color: white; }
+
+    .footer-note {
+      margin-top: 22px;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 980px) {
+      .hero, .dashboard, .split { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 680px) {
+      .form-row, .stats, .summary-grid { grid-template-columns: 1fr; }
+      .topbar { padding: 14px 16px; }
+      .container { width: min(100% - 20px, 1200px); }
+      .panel, .glass, .card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">M+</div>
+        <div>
+          <div>MedConnect</div>
+          <small class="white-muted">Comunidade médica e gestão de pacientes</small>
+        </div>
+      </div>
+      <div id="topbarUser" class="white-muted">Visitante</div>
+    </header>
+
+    <main class="container">
+      <section id="landingView" class="hero">
+        <div class="glass">
+          <h1>Plataforma médica com acesso, pacientes, agendamentos e pagamentos</h1>
+          <p class="white-muted">
+            Protótipo front-end em HTML, CSS e JavaScript para clínicas, profissionais da saúde e comunidades médicas.
+          </p>
+
+          <div class="stats">
+            <div class="stat">
+              <strong>Login</strong>
+              <span class="white-muted">Acesso para profissionais e equipe</span>
+            </div>
+            <div class="stat">
+              <strong>Pacientes</strong>
+              <span class="white-muted">Cadastro com dados básicos</span>
+            </div>
+            <div class="stat">
+              <strong>Booking</strong>
+              <span class="white-muted">Agendamentos e pagamentos</span>
+            </div>
+          </div>
+
+          <p class="footer-note">
+            Observação: este projeto é uma base visual e funcional no navegador. Para uso real em produção, é necessário backend, banco de dados, criptografia, controle de acesso e adequação à LGPD.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="tabs">
+            <button class="tab-btn active" data-auth-tab="login">Entrar</button>
+            <button class="tab-btn" data-auth-tab="register">Cadastrar</button>
+          </div>
+
+          <div id="authAlert" class="alert"></div>
+
+          <form id="loginForm" class="auth-form">
+            <div class="field">
+              <label for="loginEmail">E-mail</label>
+              <input id="loginEmail" type="email" placeholder="medico@clinica.com" required />
+            </div>
+            <div class="field">
+              <label for="loginPassword">Senha</label>
+              <input id="loginPassword" type="password" placeholder="••••••••" required />
+            </div>
+            <button class="btn block" type="submit">Acessar plataforma</button>
+          </form>
+
+          <form id="registerForm" class="auth-form hidden">
+            <div class="form-row">
+              <div class="field">
+                <label for="registerName">Nome completo</label>
+                <input id="registerName" type="text" placeholder="Dra. Maria Silva" required />
+              </div>
+              <div class="field">
+                <label for="registerRole">Perfil</label>
+                <select id="registerRole" required>
+                  <option value="">Selecione</option>
+                  <option>Médico(a)</option>
+                  <option>Recepção</option>
+                  <option>Administrador(a)</option>
+                  <option>Enfermagem</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="registerEmail">E-mail</label>
+              <input id="registerEmail" type="email" placeholder="seuemail@hospital.com" required />
+            </div>
+            <div class="field">
+              <label for="registerPassword">Senha</label>
+              <input id="registerPassword" type="password" placeholder="Crie uma senha" required />
+            </div>
+            <button class="btn block" type="submit">Criar conta</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="dashboardView" class="dashboard hidden">
+        <aside class="sidebar">
+          <h3>Painel</h3>
+          <button class="nav-btn active" data-view="overview">Visão geral</button>
+          <button class="nav-btn" data-view="patients">Pacientes</button>
+          <button class="nav-btn" data-view="appointments">Agendamentos</button>
+          <button class="nav-btn" data-view="payments">Pagamentos</button>
+          <button class="nav-btn" id="logoutBtn">Sair</button>
+        </aside>
+
+        <div>
+          <div id="dashboardAlert" class="alert"></div>
+
+          <div id="overviewPanel" class="panel section-panel">
+            <div class="toolbar">
+              <div>
+                <h2>Visão geral da clínica</h2>
+                <p class="white-muted">Resumo operacional da plataforma.</p>
+              </div>
+            </div>
+
+            <div class="summary-grid">
+              <div class="summary-card">
+                <span>Total de pacientes</span>
+                <strong id="metricPatients">0</strong>
+              </div>
+              <div class="summary-card">
+                <span>Agendamentos</span>
+                <strong id="metricAppointments">0</strong>
+              </div>
+              <div class="summary-card">
+                <span>Pagamentos pagos</span>
+                <strong id="metricPaid">0</strong>
+              </div>
+              <div class="summary-card">
+                <span>Pendentes</span>
+                <strong id="metricPending">0</strong>
+              </div>
+            </div>
+
+            <div class="split">
+              <div class="card">
+                <h3>Últimos pacientes</h3>
+                <div id="latestPatients" class="muted">Nenhum paciente cadastrado.</div>
+              </div>
+              <div class="card">
+                <h3>Próximos agendamentos</h3>
+                <div id="latestAppointments" class="muted">Nenhum agendamento cadastrado.</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="patientsPanel" class="panel section-panel hidden">
+            <div class="toolbar">
+              <div>
+                <h2>Cadastro de pacientes</h2>
+                <p class="white-muted">Registre e gerencie os dados básicos dos pacientes.</p>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:18px;">
+              <form id="patientForm">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="patientName">Nome do paciente</label>
+                    <input id="patientName" type="text" required />
+                  </div>
+                  <div class="field">
+                    <label for="patientBirth">Data de nascimento</label>
+                    <input id="patientBirth" type="date" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="patientPhone">Telefone</label>
+                    <input id="patientPhone" type="tel" required />
+                  </div>
+                  <div class="field">
+                    <label for="patientDocument">CPF / Documento</label>
+                    <input id="patientDocument" type="text" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="patientPlan">Convênio</label>
+                    <input id="patientPlan" type="text" placeholder="Particular, Unimed, etc." />
+                  </div>
+                  <div class="field">
+                    <label for="patientEmail">E-mail</label>
+                    <input id="patientEmail" type="email" placeholder="paciente@email.com" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="patientNotes">Observações</label>
+                  <textarea id="patientNotes" rows="3" placeholder="Alergias, observações de atendimento, etc."></textarea>
+                </div>
+                <button class="btn" type="submit">Cadastrar paciente</button>
+              </form>
+            </div>
+
+            <div class="toolbar">
+              <input id="patientSearch" type="text" placeholder="Buscar paciente por nome ou documento" style="max-width:360px;" />
+            </div>
+
+            <div style="overflow:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Paciente</th>
+                    <th>Contato</th>
+                    <th>Convênio</th>
+                    <th>Observações</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="patientsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="appointmentsPanel" class="panel section-panel hidden">
+            <div class="toolbar">
+              <div>
+                <h2>Booking de agendamentos</h2>
+                <p class="white-muted">Agende consultas e vincule pagamento.</p>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:18px;">
+              <form id="appointmentForm">
+                <div class="form-row">
+                  <div class="field">
+                    <label for="appointmentPatient">Paciente</label>
+                    <select id="appointmentPatient" required></select>
+                  </div>
+                  <div class="field">
+                    <label for="appointmentDoctor">Profissional</label>
+                    <input id="appointmentDoctor" type="text" placeholder="Dr. João Souza" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="appointmentDate">Data</label>
+                    <input id="appointmentDate" type="date" required />
+                  </div>
+                  <div class="field">
+                    <label for="appointmentTime">Horário</label>
+                    <input id="appointmentTime" type="time" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="appointmentType">Tipo de atendimento</label>
+                    <select id="appointmentType" required>
+                      <option value="">Selecione</option>
+                      <option>Consulta</option>
+                      <option>Retorno</option>
+                      <option>Exame</option>
+                      <option>Teleconsulta</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="appointmentPrice">Valor (R$)</label>
+                    <input id="appointmentPrice" type="number" min="0" step="0.01" placeholder="150.00" required />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="appointmentNotes">Observações</label>
+                  <textarea id="appointmentNotes" rows="3" placeholder="Informações sobre o agendamento"></textarea>
+                </div>
+                <button class="btn" type="submit">Criar agendamento</button>
+              </form>
+            </div>
+
+            <div style="overflow:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Paciente</th>
+                    <th>Profissional</th>
+                    <th>Data e hora</th>
+                    <th>Serviço</th>
+                    <th>Pagamento</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="appointmentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="paymentsPanel" class="panel section-panel hidden">
+            <div class="toolb
